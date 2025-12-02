@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>أبريد ⴰⴱⵔⵉⴷ - Premium Responsive</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  /* ============================
+     Theme & base
+     ============================ */
+  :root{
+    --primary:#007BFF;
+    --accent:#28a745;
+    --bg-dark:#1E1E2F;
+    --card:#282840;
+    --text-light:#F0F0F0;
+    --muted: #a7a7b0;
+    --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    --glass: blur(6px);
+  }
+  body.light-theme {
+    --bg-dark:#f4f6fb;
+    --card:#fff;
+    --text-light:#111;
+    --muted:#6a6a75;
+    --shadow: 0 6px 18px rgba(0,0,0,0.08);
+  }
+  html,body{height:100%;margin:0;padding:0;font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;background:var(--bg-dark);color:var(--text-light);-webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  .two-way-arrow {
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin: 0 6px;
+  font-size: 12px;
+  color: var(--primary);
+  position: relative;
+  width: 18px; /* keep arrows together */
+}
+
+.two-way-arrow i {
+  display: block;
+  margin: 0 1px;
+  animation: moveArrows 1s infinite alternate;
+}
+
+.two-way-arrow i:nth-child(2) {
+  animation-delay: 0.5s; /* offset second arrow */
+}
+
+/* keyframes for horizontal “traffic” movement */
+@keyframes moveArrows {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(3px); }
+}
+
+  /* ====================================
+     MODIFIED: Welcome page (Image as Background)
+     ==================================== */
+  #welcomePage{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:28px 18px;
+    /* FIX: Added !important and switched to .jpg for maximum compatibility */
+    background: url('imageswelcome_bg.jpg') center center no-repeat !important;
+    background-size: cover !important; 
+    position:relative;
+    gap:12px; 
+  }
+  /* Strong Dark Overlay for maximum text readability over the image */
+  #welcomePage::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.68); 
+    z-index:0;
+  } 
+  #welcomePage *{position:relative;z-index:1}
+  
+  /* Icon Styling - Hiding the car icon */
+  #welcomePage .fa-car-side {
+    display: none; 
+  }
+
+ 
+/* Title Styling */
+/* Title Styling */
+/* Title Styling */
+/* Title Styling */
+#welcomePage h1{
+  font-family: 'Poppins', sans-serif;
+  font-size:clamp(50px,15vw,80px);
+  font-weight: 900;
+  background: linear-gradient(90deg, #FF6EC7, #1E90FF, #00FF7F);
+-webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+  margin-bottom: 0px;
+}
+/* Subtext Styling */
+#welcomePage p{
+  font-family: 'Roboto', sans-serif;
+  font-size:clamp(16px,3vw,22px);
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(0,0,0,0.7);
+  font-weight: 600;
+  line-height:1.2;
+  padding-bottom: 30px;
+}
+
+
+
+
+  /* Button Styling */
+  #startButton{
+    appearance:none;
+    border:0;
+    padding:16px 40px; 
+    border-radius:50px;
+    /* Vivid gradient */
+    background:linear-gradient(115deg, #00C9FF, #92FE9D); 
+    color:#111;
+    font-weight:800;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow: 0 10px 30px rgba(0, 201, 255, 0.45); 
+    transition: all 0.2s ease;
+  }
+  #startButton:active{transform:translateY(3px)}
+
+
+  /* ============================
+     Driver Page container
+     ============================ */
+  #driverPage{display:none;min-height:100vh;padding:18px;box-sizing:border-box;}
+  #driverPage .page-head{display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:12px}
+  #driverPage h1{margin:0;font-size:20px;color:var(--text-light)}
+
+  /* ============================
+     Search panel (mobile-first)
+     ============================ */
+  .search-panel{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding:12px;
+    border-radius:12px;
+    background:rgba(40,40,50,0.9);
+    backdrop-filter:var(--glass);
+    box-shadow:var(--shadow);
+    box-sizing:border-box;
+  }
+  .search-row{display:flex;gap:10px;flex-wrap:wrap}
+  .search-controls{flex:1;display:flex;gap:10px;flex-wrap:wrap}
+  .search-controls input,
+  .search-controls select {
+    flex:1 1 220px;
+    min-width:0;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.06);
+    background:transparent;color:var(--text-light);
+    font-size:15px;
+  }
+  .search-controls input::placeholder{color:var(--muted)}
+  #themeToggleBtn{
+    padding:10px 14px;border-radius:10px;border:0;background:#444;color:#fff;font-weight:600;cursor:pointer;flex-shrink:0;
+  }
+
+  /* ============================
+     Content area: list + map
+     ============================ */
+  .content{display:flex;flex-direction:column-reverse;gap:14px;margin-top:14px}
+  .driver-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+  .driver-item{background:var(--card);border-radius:12px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+  .driver-top{display:flex;gap:12px;align-items:center}
+  .driver-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--primary)}
+  .driver-info h3{margin:0;font-size:16px}
+  .driver-info p{margin:0;color:var(--muted);font-size:14px}
+  .driver-actions{display:flex;gap:8px;align-items:center}
+  .call-button,.copy-button{padding:10px 12px;border-radius:10px;border:0;font-weight:600;cursor:pointer}
+  .call-button{background:linear-gradient(90deg,#0b8459,#22c06b);color:#fff}
+  .copy-button{background:linear-gradient(90deg,#ffc107,#ff8a00);color:#fff}
+  .rating{display:flex;align-items:center;gap:8px}
+  .rating i{cursor:pointer;font-size:18px}
+  .rating i.selected{color: #f5c542; text-shadow:0 1px 6px rgba(0,0,0,0.35)}
+  .rating i.submitted-star{transform:scale(1.15)}
+  .avg-rating{font-size:13px;color:var(--muted)}
+
+  .comment-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(40,40,50,0.7);
+  backdrop-filter: blur(6px);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  font-size: 14px;
+}
+
+.comment-section textarea {
+  resize: none;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  min-height: 40px;
+  font-size: 13px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-light);
+}
+
+.comment-section button.post-comment {
+  align-self: flex-end;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(90deg, #00C9FF, #92FE9D);
+  color: #111;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.comment-list > div {
+  background: rgba(255,255,255,0.05);
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.2s ease;
+  font-size: 13px;
+}
+
+.comment-list > div:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+
+  /* map container */
+  .map-container{width:100%;height:420px;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+  #leafletMap{width:100%;height:100%}
+
+  /* toast */
+  #toastNotification{position:fixed;left:50%;transform:translateX(-50%) translateY(40px);bottom:22px;background:var(--accent);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;visibility:hidden;transition:all .28s ease;z-index:9999;font-weight:700}
+  #toastNotification.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+
+  /* scroll to top */
+  #scrollToTopBtn{display:none;position:fixed;right:18px;bottom:18px;background:var(--primary);color:#fff;border-radius:50%;width:48px;height:48px;border:0;box-shadow:var(--shadow);cursor:pointer;font-size:16px}
+
+  /* ============================
+     Larger screens: two-column layout
+     ============================ */
+  @media(min-width:900px){
+    .search-panel{flex-direction:row;align-items:center;padding:14px}
+    .content{flex-direction:row;align-items:flex-start}
+    .driver-list{flex:1 1 420px;max-width:520px;padding-right:6px}
+    .map-container{flex:1 1 540px;height:620px}
+    .driver-item{flex-direction:row;align-items:center;justify-content:space-between;padding:16px}
+    .driver-top{flex:1;gap:14px}
+    .comment-section{max-width:380px}
+  }
+
+  /* ============================
+     Small phones
+     ============================ */
+  @media(max-width:420px){
+    .driver-photo{width:54px;height:54px}
+    .call-button,.copy-button{padding:10px 8px;font-size:14px}
+    #leafletMap{height:260px}
+    .map-container{height:260px}
+  }
+  .two-way-arrow {
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin: 0 6px;
+  font-size: 12px;
+  color: var(--primary);
+  position: relative;
+  width: 18px; /* keep arrows together */
+}
+
+.two-way-arrow i {
+  display: block;
+  margin: 0 1px;
+  animation: moveArrows 1s infinite alternate;
+}
+
+.two-way-arrow i:nth-child(2) {
+  animation-delay: 0.5s; /* offset second arrow */
+}
+
+/* keyframes for horizontal “traffic” movement */
+@keyframes moveArrows {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(3px); }
+}
+
+</style>
+</head>
+<body>
+
+<div id="toastNotification" role="status" aria-live="polite"></div>
+
+<div id="welcomePage" aria-hidden="false">
+  <i class="fa-solid fa-car-side" style="color:var(--primary)"></i> 
+  <h1>أبريد ⴰⴱⵔⵉⴷ</h1>
+  <p>We are here since 1012 and still<br>ⵏⴻⵍⵍⴰ ⴷⴰⴳⵉ ⵙⴻⴳ ⵓⵙⴻⴳⴳⴰⵙ ⵏ 1012, ⵎⴰⵣⴰⵍⴰⵖ ⴷⴰⴳⵉ</p>
+  <button id="startButton" aria-label="Start finding my ride">Start Finding My Ride</button>
+</div>
+
+<div id="driverPage" aria-hidden="true">
+  <div class="page-head">
+    <h1><i class="fa-solid fa-route" style="color:var(--primary);margin-right:6px"></i> Find Your Ride</h1>
+  </div>
+
+  <div class="search-panel" role="region" aria-label="Search controls">
+    <div class="search-controls">
+      <input id="searchInput" type="text" placeholder="Search by driver name or phone" aria-label="Search drivers">
+      <select id="routeFilter" aria-label="Filter route">
+        <option value="Oran → Ghardaia">🍊 Oran → Ghardaia</option>
+        <option value="Algiers → Ghardaia">🏙️ Algiers → Ghardaia</option>
+        <option value="Constantine → Ghardaia">🏛️ Constantine → Ghardaia</option>
+        <option value="Tunisia → Ghardaia">🇹🇳 Tunisia → Ghardaia</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button id="themeToggleBtn" aria-pressed="false"><i class="fa-solid fa-sun"></i> Light</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <ul class="driver-list" id="driverList" aria-live="polite"></ul>
+    <div class="map-container" aria-hidden="false">
+      <div id="leafletMap" role="application" aria-label="Map showing routes"></div>
+    </div>
+  </div>
+</div>
+
+<button id="scrollToTopBtn" title="Go to top" aria-label="Scroll to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://rawcdn.githack.com/bbecquet/Leaflet.RotatedMarker/master/leaflet.rotatedMarker.js"></script>
+<script>
+/* ============================
+   Data & initial setup
+   ============================ */
+const startButton = document.getElementById('startButton');
+const welcomePage = document.getElementById('welcomePage');
+const driverPage = document.getElementById('driverPage');
+const driverListEl = document.getElementById('driverList');
+const routeFilter = document.getElementById('routeFilter');
+const searchInput = document.getElementById('searchInput');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const toastEl = document.getElementById('toastNotification');
+const scrollBtn = document.getElementById('scrollToTopBtn');
+
+const routes = ["Oran → Ghardaia","Algiers → Ghardaia","Constantine → Ghardaia","Tunisia → Ghardaia"];
+
+// create 100 drivers (same as your pattern)
+const drivers = [];
+for (let i = 1; i <= 100; i++){
+  const driverName = `Driver ${i.toString().padStart(3,'0')} - Ahmed`;
+  const phoneNumber = `+213 6${(100+i).toString().padStart(7,'0')}`;
+  const route = routes[i%4];
+  const photo = `https://i.pravatar.cc/128?img=${i%70+1}`;
+  drivers.push({ driverName, phoneNumber, route, photo });
+}
+
+/* ============================
+   Map helpers
+   ============================ */
+let map, carMarker, routeLine, startMarker, endMarker, animationFrameId;
+let mapInitialized = false;
+
+function initMapIfNeeded() {
+  if (mapInitialized) return;
+  map = L.map('leafletMap', { scrollWheelZoom: false }).setView([32.5, 3.5], 6);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    subdomains:'abcd', attribution:'&copy; CARTO'
+  }).addTo(map);
+  mapInitialized = true;
+}
+
+/* Draw route using OSRM public service */
+async function drawRoute(routeName){
+  if(!mapInitialized) initMapIfNeeded();
+
+  // clear
+  if(routeLine) { try{ map.removeLayer(routeLine);}catch(e){} routeLine = null; }
+  if(startMarker){ try{ map.removeLayer(startMarker);}catch(e){} startMarker=null }
+  if(endMarker){ try{ map.removeLayer(endMarker);}catch(e){} endMarker=null }
+  if(carMarker){ try{ map.removeLayer(carMarker);}catch(e){} carMarker=null }
+  if(animationFrameId) cancelAnimationFrame(animationFrameId);
+
+  // route endpoints
+  let coords;
+  switch(routeName){
+    case "Oran → Ghardaia": coords=[[35.697, -0.635],[32.490, 3.670]]; break;
+    case "Algiers → Ghardaia": coords=[[36.753, 3.058],[32.490, 3.670]]; break;
+    case "Constantine → Ghardaia": coords=[[36.365, 6.614],[32.490, 3.670]]; break;
+    case "Tunisia → Ghardaia": coords=[[36.818, 10.165],[32.490, 3.670]]; break;
+    default: coords=[[36.753, 3.058],[32.490, 3.670]]; break;
+  }
+
+  const url = `https://router.project-osrm.org/route/v1/driving/${coords[0][1]},${coords[0][0]};${coords[1][1]},${coords[1][0]}?overview=full&geometries=geojson`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!data.routes || !data.routes[0]) return;
+
+    const routeCoords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+    routeLine = L.polyline(routeCoords, {color: '#28a745', weight: 6, opacity: 0.88}).addTo(map);
+    map.fitBounds(routeLine.getBounds(), {padding:[40,40]});
+
+    startMarker = L.marker(routeCoords[0], {title:'Start'}).addTo(map);
+    endMarker = L.marker(routeCoords[routeCoords.length-1], {title:'End'}).addTo(map);
+
+    const carIcon = L.icon({
+      iconUrl: 'https://cdn-icons-png.flaticon.com/512/743/743131.png',
+      iconSize: [36,36],
+      iconAnchor:[18,18]
+    });
+
+    carMarker = L.rotatedMarker(routeCoords[0], {icon:carIcon, rotationAngle:0}).addTo(map);
+
+    // animate car along route
+    let progress = 0;
+    const speed = 0.0017; // adjust for smoothness
+
+    function interpolate(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t] }
+
+    function animate(){
+      if(!routeCoords || routeCoords.length < 2) return;
+      progress += speed;
+      if(progress >= 1) progress = 0;
+      const total = routeCoords.length - 1;
+      const idx = Math.floor(progress * total);
+      const next = Math.min(idx+1, total);
+      const localT = (progress*total) - idx;
+      const p1 = routeCoords[idx];
+      const p2 = routeCoords[next];
+      const pos = interpolate(p1,p2,localT);
+
+      // angle
+      const dLat = p2[0]-p1[0];
+      const dLng = p2[1]-p1[1];
+      const angle = Math.atan2(dLng,dLat) * 180 / Math.PI;
+
+      carMarker.setLatLng(pos);
+      carMarker.setRotationAngle(angle);
+
+      animationFrameId = requestAnimationFrame(animate);
+    }
+    animate();
+
+  } catch (err) {
+    console.error('Route fetch failed', err);
+    showToast('Could not load map route.');
+  }
+}
+
+/* ============================
+   Utilities: toast, copy, storage
+   ============================ */
+function showToast(msg, ms=2400){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(()=> toastEl.classList.remove('show'), ms);
+}
+
+function fallbackCopyTextToClipboard(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); document.body.removeChild(ta); return true; }
+  catch(e){ document.body.removeChild(ta); return false; }
+}
+
+/* ============================
+   Ratings, Comments, Copy logic
+   ============================ */
+function updateStarVisuals(boxEl, avgRating, clickedRating = 0){
+  const stars = boxEl.querySelectorAll('.rating i.fa-star');
+  const rounded = Math.round(avgRating);
+  const avgSpan = boxEl.querySelector('.avg-rating');
+  if(avgSpan) avgSpan.textContent = `(${avgRating.toFixed(1)})`;
+  stars.forEach(st => {
+    const val = parseInt(st.dataset.rating||0,10);
+    st.classList.remove('selected','submitted-star','selected-temp');
+    if(clickedRating && val===clickedRating) st.classList.add('submitted-star');
+    if(val <= rounded) st.classList.add('selected');
+  });
+}
+
+function handleRatingClick(driverName, ratingValue, boxEl){
+  const key = driverName + '_allRatings';
+  const arr = JSON.parse(localStorage.getItem(key) || '[]');
+  arr.push(ratingValue);
+  localStorage.setItem(key, JSON.stringify(arr));
+  const avg = arr.reduce((a,b)=>a+b,0)/arr.length;
+  updateStarVisuals(boxEl, avg, ratingValue);
+  showToast(`Rating ${ratingValue} submitted`);
+  setTimeout(()=> updateStarVisuals(boxEl, avg, 0), 1200);
+}
+
+function handleCopy(phone, btn){
+  const original = btn.innerHTML;
+  const copyPromise = navigator.clipboard ? navigator.clipboard.writeText(phone) : Promise.reject();
+  copyPromise.then(()=>{
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+    showToast('Phone number copied!');
+    setTimeout(()=> btn.innerHTML = original, 1500);
+  }).catch(()=>{
+    if(fallbackCopyTextToClipboard(phone)){
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+      showToast('Phone number copied!');
+      setTimeout(()=> btn.innerHTML = original, 1500);
+    } else {
+      showToast('Copy failed — please copy manually');
+    }
+  });
+}
+
+function saveComment(driverName, text){
+  const key = driverName + '_comments';
+  const arr = JSON.parse(localStorage.getItem(key) || '[]');
+  arr.push({ id: Date.now(), text, date: new Date().toLocaleString() });
+  localStorage.setItem(key, JSON.stringify(arr));
+}
+
+function deleteComment(driverName, id){
+  const key = driverName + '_comments';
+  let arr = JSON.parse(localStorage.getItem(key) || '[]');
+  arr = arr.filter(c => c.id !== id);
+  localStorage.setItem(key, JSON.stringify(arr));
+}
+
+/* ============================
+   Render drivers (delegated handlers)
+   ============================ */
+function renderComments(driverName, container){
+  const key = driverName + '_comments';
+  const allComments = JSON.parse(localStorage.getItem(key) || '[]').slice().reverse();
+
+  // initially show only 2
+  let showingAll = false;
+  let commentsToShow = allComments.slice(0,2);
+
+  container.innerHTML = '';
+
+  function renderList(comments){
+    container.innerHTML = '';
+    comments.forEach(c=>{
+      const div = document.createElement('div');
+      div.style.display='flex';
+      div.style.justifyContent='space-between';
+      div.style.alignItems='center';
+      div.style.gap='6px';
+      
+      const span = document.createElement('span');
+      span.textContent = c.text;
+      span.style.fontSize='13px';
+      
+      const btn = document.createElement('button');
+      btn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+      btn.style.border='0';
+      btn.style.background='transparent';
+      btn.style.color='var(--muted)';
+      btn.dataset.commentId = c.id;
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        deleteComment(driverName, c.id);
+        renderDrivers();
+        showToast('Comment deleted');
+      });
+
+      div.appendChild(span);
+      div.appendChild(btn);
+      container.appendChild(div);
+    });
+
+    // add toggle button if more than 2 comments exist
+    if(allComments.length > 2){
+      const toggleBtn = document.createElement('button');
+      toggleBtn.textContent = showingAll ? 'Show Less' : 'See All Comments';
+      toggleBtn.style.marginTop = '4px';
+      toggleBtn.style.background = 'transparent';
+      toggleBtn.style.border = '0';
+      toggleBtn.style.color = 'var(--primary)';
+      toggleBtn.style.cursor = 'pointer';
+      toggleBtn.style.fontSize = '13px';
+      toggleBtn.addEventListener('click', ()=>{
+        showingAll = !showingAll;
+        commentsToShow = showingAll ? allComments : allComments.slice(0,2);
+        renderList(commentsToShow);
+      });
+      container.appendChild(toggleBtn);
+    }
+  }
+
+  renderList(commentsToShow);
+}
+
+
+
+function renderDrivers(){
+  const filter = routeFilter.value;
+  const q = searchInput.value.trim().toLowerCase();
+  driverListEl.innerHTML = '';
+
+  const filtered = drivers.filter(d => d.route === filter && (d.driverName.toLowerCase().includes(q) || d.phoneNumber.includes(q)));
+  if(filtered.length === 0){
+    const li = document.createElement('li'); li.style.padding='18px'; li.style.textAlign='center'; li.style.color='var(--muted)'; li.textContent = 'No drivers found matching your criteria.'; driverListEl.appendChild(li); return;
+  }
+
+  // build each driver item
+  filtered.forEach(d => {
+    const li = document.createElement('li'); li.className = 'driver-item';
+    li.dataset.driverName = d.driverName;
+
+    // load ratings from localStorage if any
+    const ratings = JSON.parse(localStorage.getItem(d.driverName + '_allRatings') || '[]');
+    const avg = ratings.length ? (ratings.reduce((a,b)=>a+b,0)/ratings.length) : (Math.random()*2 + 3);
+
+    // template
+    li.innerHTML = `
+      <div class="driver-top">
+        <img class="driver-photo" src="${d.photo}" alt="${d.driverName}">
+        <div class="driver-info">
+          <h3>${d.driverName}</h3>
+          <p class="route"><i class="fa-solid fa-location-dot"></i> ${d.route}</p>
+          <p style="margin-top:6px">Phone: <strong>${d.phoneNumber}</strong></p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div class="driver-actions">
+          <a class="call-button" href="tel:${d.phoneNumber}"><i class="fa-solid fa-phone" style="margin-right:8px"></i> Call</a>
+          <button class="copy-button" data-phone="${d.phoneNumber}"><i class="fa-solid fa-copy" style="margin-right:8px"></i> Copy</button>
+        </div>
+
+        <div class="rating" aria-label="Rating for ${d.driverName}">
+          ${[1,2,3,4,5].map(i=>`<i class="fa-solid fa-star ${i <= Math.round(avg) ? 'selected':''}" data-rating="${i}" title="${i} stars"></i>`).join('')}
+          <span class="avg-rating">(${avg.toFixed(1)})</span>
+        </div>
+      </div>
+
+      <div class="comment-section" style="margin-top:10px">
+        <div class="comment-list" style="margin-bottom:6px"></div>
+        <textarea placeholder="Leave a comment..." aria-label="Leave a comment"></textarea>
+        <button class="post-comment">Post</button>
+      </div>
+    `;
+
+    driverListEl.appendChild(li);
+
+    // render comments and ratings visuals
+    renderComments(d.driverName, li.querySelector('.comment-list'));
+    updateStarVisuals(li, avg);
+  });
+
+  // delegate events (single listener) for efficiency
+  attachDelegatedHandlers();
+}
+
+/* Delegated event handlers for driver list */
+function attachDelegatedHandlers(){
+  // remove previous delegated listener to avoid duplicates
+  const oldDriverList = document.getElementById('driverList');
+  const newDriverList = oldDriverList.cloneNode(true);
+  oldDriverList.replaceWith(newDriverList);
+
+  newDriverList.addEventListener('click', (e)=>{
+    const target = e.target;
+
+    // find closest driver item
+    const item = target.closest('.driver-item');
+    if(!item) return;
+
+    const driverName = item.dataset.driverName;
+
+    // Copy button
+    const copyBtn = target.closest('.copy-button');
+    if(copyBtn){
+      const phone = copyBtn.dataset.phone || item.querySelector('strong').textContent;
+      handleCopy(phone, copyBtn);
+      return;
+    }
+
+    // star click
+    if(target.classList && target.classList.contains('fa-star')){
+      const ratingValue = parseInt(target.dataset.rating,10);
+      if(!isNaN(ratingValue)){
+        handleRatingClick(driverName, ratingValue, item);
+      }
+      return;
+    }
+
+    // Post comment
+    const postBtn = target.closest('.post-comment');
+    if(postBtn){
+      const textarea = item.querySelector('textarea');
+      const txt = textarea.value.trim();
+      if(txt){
+        saveComment(driverName, txt);
+        renderComments(driverName, item.querySelector('.comment-list'));
+        textarea.value = '';
+        showToast('Comment posted');
+      } else {
+        showToast('Please write a comment first.');
+      }
+      return;
+    }
+
+  });
+
+  // replace pointer to current
+  window.driverListEl = newDriverList;
+}
+
+/* ============================
+   Theme toggle
+   ============================ */
+function setInitialTheme(){
+  if(localStorage.getItem('theme') === 'light'){
+    document.body.classList.add('light-theme');
+    themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Dark';
+    themeToggleBtn.setAttribute('aria-pressed','true');
+  } else {
+    document.body.classList.remove('light-theme');
+    themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Light';
+    themeToggleBtn.setAttribute('aria-pressed','false');
+  }
+}
+function toggleTheme(){
+  const isLight = document.body.classList.toggle('light-theme');
+  if(isLight){
+    localStorage.setItem('theme','light');
+    themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Dark';
+    themeToggleBtn.setAttribute('aria-pressed','true');
+  } else {
+    localStorage.setItem('theme','dark');
+    themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Light';
+    themeToggleBtn.setAttribute('aria-pressed','false');
+  }
+}
+
+/* ============================
+   Scroll-to-top UI
+   ============================ */
+window.addEventListener('scroll', ()=>{
+  if(window.scrollY > 220) scrollBtn.style.display = 'block';
+  else scrollBtn.style.display = 'none';
+});
+scrollBtn.addEventListener('click', ()=> window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ============================
+   Events: start + filters
+   ============================ */
+startButton.addEventListener('click', ()=>{
+  welcomePage.style.display = 'none';
+  welcomePage.setAttribute('aria-hidden','true');
+  driverPage.style.display = 'block';
+  driverPage.setAttribute('aria-hidden','false');
+  initMapIfNeeded();
+  // Ensure the map is correctly sized when displayed
+  if(map) map.invalidateSize(); 
+  renderDrivers();
+  drawRoute(routeFilter.value);
+});
+
+routeFilter.addEventListener('change', ()=>{
+  renderDrivers();
+  drawRoute(routeFilter.value);
+});
+searchInput.addEventListener('input', ()=> {
+  // small debounce for performance
+  clearTimeout(window._srchTimer);
+  window._srchTimer = setTimeout(()=> renderDrivers(), 180);
+});
+
+themeToggleBtn.addEventListener('click', toggleTheme);
+
+/* initial theme */
+setInitialTheme();
+</script>
+</body>
+</html>
